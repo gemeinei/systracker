@@ -1,4 +1,4 @@
-const CACHE_NAME = 'systracker-pwa-v1';
+const CACHE_NAME = 'systracker-pwa-v2';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -32,9 +32,12 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
+  const url = new URL(event.request.url);
+  // API-Anfragen niemals im Service Worker cachen
+  if (url.pathname.startsWith('/api/')) return;
+
   const isNavigation = event.request.mode === 'navigate';
   if (isNavigation) {
-    // Network-first für HTML, damit Updates sofort auf beiden Handys ankommen
     event.respondWith(
       fetch(event.request)
         .then(response => {
@@ -47,7 +50,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cache-first für Icons & Manifest
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
