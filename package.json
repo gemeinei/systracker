@@ -1,0 +1,13 @@
+{
+  "name": "systracker",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SysTracker — Koffein, Alkohol & Nikotin PWA mit Portainer-Sync, Leaderboard & Langzeit-Archiv",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
