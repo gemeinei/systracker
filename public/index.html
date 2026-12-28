@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SysTracker">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <title>SysTracker — Koffein, Alkohol &amp; Nikotin</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: rgba(22, 26, 36, 0.85);
+      --surface-solid: #161a24;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --muted: #8b95a8;
+      --caf: #00e5ff;
+      --caf-glow: rgba(0, 229, 255, 0.22);
+      --alc: #ff9f1c;
+      --alc-glow: rgba(255, 159, 28, 0.22);
+      --nic: #c084fc;
+      --nic-glow: rgba(192, 132, 252, 0.22);
+      --danger: #f43f5e;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(0, 229, 255, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 0%, rgba(192, 132, 252, 0.08), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(255, 159, 28, 0.06), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: max(env(safe-area-inset-top, 14px), 14px) 16px calc(env(safe-area-inset-bottom, 16px) + 20px);
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Topbar & Status-Pills */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .status-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .pill.active { color: var(--text); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .pill.caf.active { border-color: var(--caf); background: var(--caf-glow); }
+    .pill.caf.active .dot { background: var(--caf); box-shadow: 0 0 8px var(--caf); }
+    .pill.alc.active { border-color: var(--alc); background: var(--alc-glow); }
+    .pill.alc.active .dot { background: var(--alc); box-shadow: 0 0 8px var(--alc); }
+    .pill.nic.active { border-color: var(--nic); background: var(--nic-glow); }
+    .pill.nic.active .dot { background: var(--nic); box-shadow: 0 0 8px var(--nic); }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    .install-btn {
+      display: none;
+      background: rgba(0, 229, 255, 0.14);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      color: var(--caf);
+    }
+    .install-btn.visible { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Optionale Eintragszeit-Leiste */
+    .time-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-size: 0.85rem;
+    }
+    .time-bar label { color: var(--muted); font-weight: 600; }
+    .time-bar input {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+      color-scheme: dark;
+    }
+
+    /* 3-Spalten Dashboard */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card.caf { border-top: 2px solid var(--caf); }
+    .card.alc { border-top: 2px solid var(--alc); }
+    .card.nic { border-top: 2px solid var(--nic); }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .caf .card-title { color: var(--caf); }
+    .alc .card-title { color: var(--alc); }
+    .nic .card-title { color: var(--nic); }
+
+    .card-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .metric-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .big-num {
+      font-size: 2.3rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .unit { font-size: 1rem; font-weight: 600; color: var(--muted); margin-left: 3px; }
+    .secondary-metric { font-size: 0.9rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+    .caf .bar-fill { background: linear-gradient(90deg, #0097b2, var(--caf)); box-shadow: 0 0 10px var(--caf-glow); }
+    .alc .bar-fill { background: linear-gradient(90deg, #e06d06, var(--alc)); box-shadow: 0 0 10px var(--alc-glow); }
+    .nic .bar-fill { background: linear-gradient(90deg, #7e22ce, var(--nic)); box-shadow: 0 0 10px var(--nic-glow); }
+
+    .countdown {
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      font-variant-numeric: tabular-nums;
+    }
+    .countdown strong { color: var(--text); }
+
+    /* Quick-Add Presets */
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-height: 50px;
+      justify-content: center;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .preset-btn span { font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+    .preset-btn:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.12); }
+
+    .custom-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .custom-row input {
+      width: 100%;
+      min-width: 0;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 9px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .add-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .caf .add-btn { border-color: rgba(0, 229, 255, 0.4); color: var(--caf); }
+    .alc .add-btn { border-color: rgba(255, 159, 28, 0.4); color: var(--alc); }
+    .nic .add-btn { border-color: rgba(192, 132, 252, 0.4); color: var(--nic); }
+
+    /* Graph & Verlaufsliste */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title { font-size: 0.95rem; font-weight: 700; }
+
+    .legend {
+      display: flex;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; }
+
+    canvas {
+      width: 100%;
+      height: 210px;
+      display: block;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .h-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .h-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .h-meta { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .del-btn:hover { color: var(--danger); }
+
+    .reset-btn {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .empty { color: var(--muted); font-size: 0.85rem; text-align: center; padding: 24px 0; }
+
+    /* Einstellungs-Modal & Bestätigungs-Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .field input, .field select {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Topbar mit Live-Status-Pills -->
+    <header class="topbar">
+      <div class="brand">⚡ SysTracker</div>
+      <div class="status-pills" id="statusPills">
+        <span class="pill caf" id="pill-caf"><span class="dot"></span>Koffein: 0 mg</span>
+        <span class="pill alc" id="pill-alc"><span class="dot"></span>Alkohol: 0,00 ‰</span>
+        <span class="pill nic" id="pill-nic"><span class="dot"></span>Nikotin: 0,0 mg</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn install-btn" id="installAppBtn">📲 App installieren</button>
+        <button class="icon-btn" id="openSettings">⚙️ Einstellungen</button>
+      </div>
+    </header>
+
+    <!-- Optionale Eintragszeit-Leiste -->
+    <div class="time-bar">
+      <div>
+        <label for="entryTime">Eintragszeit (optional rückwirkend):</label>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="datetime-local" id="entryTime">
+        <button class="icon-btn" id="setNowBtn" style="padding:6px 10px; font-size:0.8rem;">Jetzt</button>
+      </div>
+    </div>
+
+    <!-- 3-Spalten-Dashboard -->
+    <section class="grid-3">
+      <!-- Koffein -->
+      <article class="card caf">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Koffein</div>
+            <div class="card-sub">HWZ: <span id="lbl-caf-hl">5</span> h · Limit: <span id="lbl-caf-limit">400</span> mg</div>
+          </div>
+        </div>
+        <div class="metric-row">
+          <div><span class="big-num" id="val-caf">0</span><span class="unit">mg</span></div>
+          <div class="secondary-metric" id="pct-caf">0%</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="bar-caf"></div></div>
+        <div class="countdown" id="cd-caf"><span>System leer (&lt;10 mg):</span><strong>Leer</strong></div>
+        <div class="presets">
+          <button class="preset-btn" onclick="addPreset('caf', 'Kaffee', 80)">☕ Kaffee<span>80 mg</span></button>
+          <button class="preset-btn" onclick="addPreset('caf', 'Espresso', 60)">⚡ Espresso<span>60 mg</span></button>
+          <button class="preset-btn" onclick="addPreset('caf', 'Energy 500 ml', 160)">🥫 Energy 500 ml<span>160 mg</span></button>
+          <button class="preset-btn" onclick="addPreset('caf', 'Pre-Workout', 200)">💪 Pre-Workout<span>200 mg</span></button>
+        </div>
+        <div class="custom-row">
+          <input type="number" id="custom-caf" placeholder="Eigene mg" min="1" step="1" inputmode="numeric">
+          <button class="add-btn" onclick="addCustomCaf()">+ Add</button>
+        </div>
+      </article>
+
+      <!-- Alkohol -->
+      <article class="card alc">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Alkohol</div>
+            <div class="card-sub">Abbau: <span id="lbl-alc-rate">0,12</span> ‰/h (Widmark)</div>
+          </div>
+        </div>
+        <div class="metric-row">
+          <div><span class="big-num" id="val-alc">0,00</span><span class="unit">‰</span></div>
+          <div class="secondary-metric" id="grams-alc">0,0 g</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="bar-alc"></div></div>
+        <div class="countdown" id="cd-alc"><span>Nüchtern (0,00 ‰):</span><strong>Nüchtern</strong></div>
+        <div class="presets">
+          <button class="preset-btn" onclick="addPreset('alc', 'Bier 0,5 l', 20)">🍺 Bier 0,5 l<span>20 g</span></button>
+          <button class="preset-btn" onclick="addPreset('alc', 'Bier 0,33 l', 13)">🍻 Bier 0,33 l<span>13 g</span></button>
+          <button class="preset-btn" onclick="addPreset('alc', 'Wein 0,2 l', 20)">🍷 Wein 0,2 l<span>20 g</span></button>
+          <button class="preset-btn" onclick="addPreset('alc', 'Shot 2 cl', 6.5)">🥃 Shot 2 cl<span>6,5 g</span></button>
+        </div>
+        <div class="custom-row">
+          <input type="number" id="custom-alc-ml" placeholder="ml" min="1" step="1" inputmode="numeric">
+          <input type="number" id="custom-alc-pct" placeholder="Vol.-%" min="0.1" max="100" step="0.1" inputmode="decimal">
+          <button class="add-btn" onclick="addCustomAlc()">+ Add</button>
+        </div>
+      </article>
+
+      <!-- Nikotin -->
+      <article class="card nic">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Nikotin</div>
+            <div class="card-sub">HWZ: <span id="lbl-nic-hl">2</span> h · aktiv im Körper</div>
+          </div>
+        </div>
+        <div class="metric-row">
+          <div><span class="big-num" id="val-nic">0,0</span><span class="unit">mg</span></div>
+          <div class="secondary-metric" id="pct-nic">0%</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="bar-nic"></div></div>
+        <div class="countdown" id="cd-nic"><span>System leer (&lt;0,3 mg):</span><strong>Leer</strong></div>
+        <div class="presets">
+          <button class="preset-btn" onclick="addPreset('nic', 'Zigarette', 1.5)">🚬 Zigarette<span>~1,5 mg</span></button>
+          <button class="preset-btn" onclick="addPreset('nic', 'Vape-Session', 1.5)">💨 Vape / Pod<span>~1,5 mg</span></button>
+          <button class="preset-btn" onclick="addPreset('nic', 'Pouch leicht', 4)">🫧 Pouch leicht<span>4 mg</span></button>
+          <button class="preset-btn" onclick="addPreset('nic', 'Pouch stark', 10)">⚡ Pouch stark<span>10 mg</span></button>
+        </div>
+        <div class="custom-row">
+          <input type="number" id="custom-nic" placeholder="Eigene mg" min="0.1" step="0.1" inputmode="decimal">
+          <button class="add-btn" onclick="addCustomNic()">+ Add</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Abbau-Prognose & Verlauf -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">Abbau-Prognose (nächste 16 Stunden)</div>
+          <div class="legend">
+            <span><i style="background:var(--caf)"></i>Koffein</span>
+            <span><i style="background:var(--alc)"></i>Alkohol</span>
+            <span><i style="background:var(--nic)"></i>Nikotin</span>
+          </div>
+        </div>
+        <canvas id="decayChart"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">Heutige Einträge (<span id="entryCount">0</span>)</div>
+          <button class="reset-btn" id="resetAllBtn">Alles zurücksetzen</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Einstellungs-Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="section-head">
+        <div class="section-title" style="font-size:1.1rem;">Einstellungen</div>
+        <button class="icon-btn" id="closeSettings">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="setWeight">Körpergewicht (kg)</label>
+          <input type="number" id="setWeight" min="35" max="250" step="1">
+        </div>
+        <div class="field">
+          <label for="setGender">Geschlecht (Widmark)</label>
+          <select id="setGender">
+            <option value="m">Männlich (r = 0,7)</option>
+            <option value="f">Weiblich (r = 0,6)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="setAlcRate">Alkohol-Abbau (‰/h)</label>
+          <input type="number" id="setAlcRate" min="0.08" max="0.2" step="0.01">
+        </div>
+        <div class="field">
+          <label for="setCafLimit">Koffein-Limit (mg)</label>
+          <input type="number" id="setCafLimit" min="100" max="1000" step="25">
+        </div>
+        <div class="field">
+          <label for="setCafHL">Koffein HWZ (Stunden)</label>
+          <input type="number" id="setCafHL" min="2" max="10" step="0.5">
+        </div>
+        <div class="field">
+          <label for="setNicHL">Nikotin HWZ (Stunden)</label>
+          <input type="number" id="setNicHL" min="0.5" max="6" step="0.5">
+        </div>
+      </div>
+      <div class="field" style="gap:6px;">
+        <label>Datensicherung (lokal / Gerätewechsel)</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="icon-btn" id="exportBackupBtn" type="button" style="flex:1; font-size:0.82rem; padding:8px 10px;">⬇️ Backup (JSON)</button>
+          <button class="icon-btn" id="importBackupBtn" type="button" style="flex:1; font-size:0.82rem; padding:8px 10px;">⬆️ Importieren</button>
+          <input type="file" id="importBackupFile" accept="application/json,.json" style="display:none;">
+        </div>
+        <div id="backupStatus" style="font-size:0.74rem; color:var(--muted); min-height:1em;"></div>
+      </div>
+      <div class="hint">
+        Hinweis: Alle Werte (Abbau-Kurven, Promille und Zeiten) sind grobe Näherungswerte zur persönlichen Orientierung und ersetzen keine medizinische Messung oder Einschätzung zur Fahrtüchtigkeit. Alle Daten bleiben lokal auf deinem Handy gespeichert.
+      </div>
+      <button class="icon-btn" id="saveSettings" style="background:rgba(0,229,255,0.16); border-color:var(--caf); color:var(--caf);">Speichern</button>
+    </div>
+  </div>
+
+  <!-- Eigenes Bestätigungs-Modal für "Alles zurücksetzen" -->
+  <div class="modal-backdrop" id="confirmResetModal">
+    <div class="modal" style="max-width:360px;">
+      <div class="section-title" style="font-size:1.05rem;">Alle Einträge löschen?</div>
+      <p style="font-size:0.86rem; color:var(--muted); line-height:1.4;">
+        Möchtest du wirklich alle gespeicherten Einträge unwiderruflich zurücksetzen?
+      </p>
+      <div class="modal-actions">
+        <button class="icon-btn" id="cancelResetBtn">Abbrechen</button>
+        <button class="reset-btn" id="confirmResetBtn" style="padding:8px 14px; font-size:0.88rem;">Ja, löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'systracker_v1';
+    const DEFAULT_SETTINGS = {
+      weight: 80,
+      gender: 'm',
+      alcRate: 0.12,
+      cafLimit: 400,
+      cafHL: 5,
+      nicHL: 2
+    };
+
+    let state = loadState();
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    // Lädt gespeicherte Einträge und Einstellungen aus localStorage
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) }
+          };
+        }
+      } catch (_) {}
+      return { entries: [], settings: { ...DEFAULT_SETTINGS } };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function toLocalInputValue(date) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function getSelectedTimestamp() {
+      const val = document.getElementById('entryTime').value;
+      if (!val) return Date.now();
+      const parsed = new Date(val).getTime();
+      return Number.isFinite(parsed) ? parsed : Date.now();
+    }
+
+    function formatClock(ms) {
+      return new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatDuration(hours) {
+      if (hours <= 0) return '0 min';
+      const totalMin = Math.round(hours * 60);
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return h > 0 ? `${h} h ${m} min` : `${m} min`;
+    }
+
+    // Fügt einen neuen Eintrag mit gewählter Uhrzeit hinzu
+    function addEntry(type, label, amount) {
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      state.entries.push({
+        id: Date.now() + Math.random().toString(16).slice(2),
+        type,
+        label,
+        amount: Number(amount),
+        ts: getSelectedTimestamp()
+      });
+      state.entries.sort((a, b) => b.ts - a.ts);
+      saveState();
+      render();
+    }
+
+    function addPreset(type, label, amount) {
+      addEntry(type, label, amount);
+    }
+
+    function addCustomCaf() {
+      const el = document.getElementById('custom-caf');
+      const v = parseFloat(el.value);
+      if (v > 0) {
+        addEntry('caf', `Koffein (${v} mg)`, v);
+        el.value = '';
+      }
+    }
+
+    function addCustomAlc() {
+      const mlEl = document.getElementById('custom-alc-ml');
+      const pctEl = document.getElementById('custom-alc-pct');
+      const ml = parseFloat(mlEl.value);
+      const pct = parseFloat(pctEl.value);
+      if (ml > 0 && pct > 0) {
+        const grams = ml * (pct / 100) * 0.8;
+        addEntry('alc', `Drink ${ml} ml (${pct}%)`, Number(grams.toFixed(1)));
+        mlEl.value = '';
+        pctEl.value = '';
+      }
+    }
+
+    function addCustomNic() {
+      const el = document.getElementById('custom-nic');
+      const v = parseFloat(el.value);
+      if (v > 0) {
+        addEntry('nic', `Nikotin (${v} mg)`, v);
+        el.value = '';
+      }
+    }
+
+    function deleteEntry(id) {
+      state.entries = state.entries.filter(e => e.id !== id);
+      saveState();
+      render();
+    }
+
+    // Exponentieller Abbau über Halbwertszeit (Koffein & Nikotin)
+    function calcExpLevel(type, halfLifeHours, tMs) {
+      return state.entries.reduce((sum, e) => {
+        if (e.type !== type || e.ts > tMs) return sum;
+        const hrs = (tMs - e.ts) / 3600000;
+        return sum + e.amount * Math.pow(0.5, hrs / halfLifeHours);
+      }, 0);
+    }
+
+    // Linearer Abbau nach Widmark-Formel (Alkohol)
+    function calcAlcoholPromille(tMs) {
+      const r = state.settings.gender === 'f' ? 0.6 : 0.7;
+      const factor = state.settings.weight * r;
+      const rate = state.settings.alcRate;
+      const alcEntries = state.entries
+        .filter(e => e.type === 'alc' && e.ts <= tMs)
+        .sort((a, b) => a.ts - b.ts);
+
+      let bac = 0;
+      let lastTs = null;
+      for (const e of alcEntries) {
+        if (lastTs !== null) {
+          const hrs = (e.ts - lastTs) / 3600000;
+          bac = Math.max(0, bac - hrs * rate);
+        }
+        bac += e.amount / factor;
+        lastTs = e.ts;
+      }
+      if (lastTs !== null) {
+        const hrs = (tMs - lastTs) / 3600000;
+        bac = Math.max(0, bac - hrs * rate);
+      }
+      return bac;
+    }
+
+    function calcTimeToThresholdExp(currentVal, threshold, halfLifeHours) {
+      if (currentVal <= threshold) return 0;
+      return halfLifeHours * Math.log2(currentVal / threshold);
+    }
+
+    // Aktualisiert alle Anzeigen, Balken, Countdowns, Verlaufsliste und Graph
+    function render() {
+      const now = Date.now();
+      const s = state.settings;
+
+      document.getElementById('lbl-caf-hl').textContent = s.cafHL;
+      document.getElementById('lbl-caf-limit').textContent = s.cafLimit;
+      document.getElementById('lbl-alc-rate').textContent = s.alcRate.toFixed(2).replace('.', ',');
+      document.getElementById('lbl-nic-hl').textContent = s.nicHL;
+
+      const caf = calcExpLevel('caf', s.cafHL, now);
+      const alc = calcAlcoholPromille(now);
+      const alcGrams = alc * s.weight * (s.gender === 'f' ? 0.6 : 0.7);
+      const nic = calcExpLevel('nic', s.nicHL, now);
+
+      // Koffein-Karte
+      document.getElementById('val-caf').textContent = Math.round(caf);
+      const cafPct = Math.min(100, Math.round((caf / s.cafLimit) * 100));
+      document.getElementById('pct-caf').textContent = `${cafPct}%`;
+      document.getElementById('bar-caf').style.width = `${cafPct}%`;
+      const cafHrs = calcTimeToThresholdExp(caf, 10, s.cafHL);
+      document.getElementById('cd-caf').innerHTML = cafHrs > 0
+        ? `<span>System leer (&lt;10 mg):</span><strong>in ${formatDuration(cafHrs)} (${formatClock(now + cafHrs * 3600000)})</strong>`
+        : `<span>System leer (&lt;10 mg):</span><strong>Leer ✓</strong>`;
+
+      // Alkohol-Karte
+      document.getElementById('val-alc').textContent = alc.toFixed(2).replace('.', ',');
+      document.getElementById('grams-alc').textContent = `${alcGrams.toFixed(1).replace('.', ',')} g`;
+      const alcPct = Math.min(100, Math.round((alc / 1.5) * 100));
+      document.getElementById('bar-alc').style.width = `${alcPct}%`;
+      const alcHrs = alc > 0 ? alc / s.alcRate : 0;
+      document.getElementById('cd-alc').innerHTML = alcHrs > 0
+        ? `<span>Nüchtern (0,00 ‰):</span><strong>in ${formatDuration(alcHrs)} (${formatClock(now + alcHrs * 3600000)})</strong>`
+        : `<span>Nüchtern (0,00 ‰):</span><strong>Nüchtern ✓</strong>`;
+
+      // Nikotin-Karte
+      document.getElementById('val-nic').textContent = nic.toFixed(1).replace('.', ',');
+      const nicPct = Math.min(100, Math.round((nic / 15) * 100));
+      document.getElementById('pct-nic').textContent = `${nicPct}%`;
+      document.getElementById('bar-nic').style.width = `${nicPct}%`;
+      const nicHrs = calcTimeToThresholdExp(nic, 0.3, s.nicHL);
+      document.getElementById('cd-nic').innerHTML = nicHrs > 0
+        ? `<span>System leer (&lt;0,3 mg):</span><strong>in ${formatDuration(nicHrs)} (${formatClock(now + nicHrs * 3600000)})</strong>`
+        : `<span>System leer (&lt;0,3 mg):</span><strong>Leer ✓</strong>`;
+
+      // Topbar Pills
+      const pCaf = document.getElementById('pill-caf');
+      pCaf.classList.toggle('active', caf >= 10);
+      pCaf.innerHTML = `<span class="dot"></span>Koffein: ${Math.round(caf)} mg`;
+
+      const pAlc = document.getElementById('pill-alc');
+      pAlc.classList.toggle('active', alc >= 0.01);
+      pAlc.innerHTML = `<span class="dot"></span>Alkohol: ${alc.toFixed(2).replace('.', ',')} ‰`;
+
+      const pNic = document.getElementById('pill-nic');
+      pNic.classList.toggle('active', nic >= 0.3);
+      pNic.innerHTML = `<span class="dot"></span>Nikotin: ${nic.toFixed(1).replace('.', ',')} mg`;
+
+      // Verlaufsliste (heutige & letzte 24h)
+      const list = document.getElementById('historyList');
+      const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+      const visible = state.entries.filter(e => e.ts >= todayStart.getTime() - 24 * 3600000);
+      document.getElementById('entryCount').textContent = visible.length;
+
+      if (visible.length === 0) {
+        list.innerHTML = `<div class="empty">Noch keine Einträge heute.</div>`;
+      } else {
+        const colors = { caf: 'var(--caf)', alc: 'var(--alc)', nic: 'var(--nic)' };
+        const units = { caf: 'mg', alc: 'g', nic: 'mg' };
+        list.innerHTML = visible.map(e => `
+          <div class="history-item">
+            <div class="h-left">
+              <span class="dot" style="background:${colors[e.type]}"></span>
+              <div>
+                <div class="h-name">${escapeHtml(e.label)}</div>
+                <div class="h-meta">${formatClock(e.ts)} · ${e.amount} ${units[e.type]}</div>
+              </div>
+            </div>
+            <button class="del-btn" onclick="deleteEntry('${escapeHtml(e.id)}')" title="Löschen">✕</button>
+          </div>
+        `).join('');
+      }
+
+      drawChart(now);
+    }
+
+    // Zeichnet die 16-Stunden-Abbau-Prognose auf das Canvas
+    function drawChart(now) {
+      const canvas = document.getElementById('decayChart');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const pad = { top: 14, right: 12, bottom: 26, left: 10 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+      }
+
+      const horizonHours = 16;
+      const steps = 64;
+      const s = state.settings;
+
+      const series = [
+        { color: '#00e5ff', vals: [], maxRef: s.cafLimit },
+        { color: '#ff9f1c', vals: [], maxRef: 1.5 },
+        { color: '#c084fc', vals: [], maxRef: 15 }
+      ];
+
+      for (let i = 0; i <= steps; i++) {
+        const t = now + (horizonHours * i / steps) * 3600000;
+        series[0].vals.push(calcExpLevel('caf', s.cafHL, t));
+        series[1].vals.push(calcAlcoholPromille(t));
+        series[2].vals.push(calcExpLevel('nic', s.nicHL, t));
+      }
+
+      series.forEach(sr => {
+        const peak = Math.max(sr.maxRef, ...sr.vals);
+        ctx.beginPath();
+        ctx.strokeStyle = sr.color;
+        ctx.lineWidth = 2.4;
+        sr.vals.forEach((v, i) => {
+          const x = pad.left + (i / steps) * plotW;
+          const y = pad.top + plotH - Math.min(1, v / peak) * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = '#8b95a8';
+      ctx.font = '11px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      [0, 4, 8, 12, 16].forEach(hr => {
+        const x = pad.left + (hr / horizonHours) * plotW;
+        const label = hr === 0 ? 'Jetzt' : `+${hr}h`;
+        ctx.fillText(label, x, h - 7);
+      });
+    }
+
+    // Event-Bindings
+    document.getElementById('entryTime').value = toLocalInputValue(new Date());
+    document.getElementById('setNowBtn').addEventListener('click', () => {
+      document.getElementById('entryTime').value = toLocalInputValue(new Date());
+    });
+
+    // Reset-Modal statt window.confirm()
+    const resetModal = document.getElementById('confirmResetModal');
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      if (state.entries.length === 0) return;
+      resetModal.classList.add('open');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => resetModal.classList.remove('open'));
+    resetModal.addEventListener('click', e => { if (e.target === resetModal) resetModal.classList.remove('open'); });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.entries = [];
+      saveState();
+      resetModal.classList.remove('open');
+      render();
+    });
+
+    // Einstellungs-Modal
+    const modal = document.getElementById('settingsModal');
+    document.getElementById('openSettings').addEventListener('click', () => {
+      document.getElementById('setWeight').value = state.settings.weight;
+      document.getElementById('setGender').value = state.settings.gender;
+      document.getElementById('setAlcRate').value = state.settings.alcRate;
+      document.getElementById('setCafLimit').value = state.settings.cafLimit;
+      document.getElementById('setCafHL').value = state.settings.cafHL;
+      document.getElementById('setNicHL').value = state.settings.nicHL;
+      modal.classList.add('open');
+    });
+
+    document.getElementById('closeSettings').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+    document.getElementById('saveSettings').addEventListener('click', () => {
+      state.settings = {
+        weight: Math.max(35, parseFloat(document.getElementById('setWeight').value) || DEFAULT_SETTINGS.weight),
+        gender: document.getElementById('setGender').value === 'f' ? 'f' : 'm',
+        alcRate: Math.max(0.08, Math.min(0.25, parseFloat(document.getElementById('setAlcRate').value) || DEFAULT_SETTINGS.alcRate)),
+        cafLimit: Math.max(100, parseFloat(document.getElementById('setCafLimit').value) || DEFAULT_SETTINGS.cafLimit),
+        cafHL: Math.max(1, parseFloat(document.getElementById('setCafHL').value) || DEFAULT_SETTINGS.cafHL),
+        nicHL: Math.max(0.5, parseFloat(document.getElementById('setNicHL').value) || DEFAULT_SETTINGS.nicHL)
+      };
+      saveState();
+      modal.classList.remove('open');
+      render();
+    });
+
+    // Backup Export/Import (JSON) — ideal für Gerätewechsel oder Wechsel auf HTTPS/PWA
+    const backupStatus = document.getElementById('backupStatus');
+    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const payload = {
+        app: 'SysTracker',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        entries: state.entries,
+        settings: state.settings
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const day = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `systracker-backup-${day}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      backupStatus.style.color = 'var(--caf)';
+      backupStatus.textContent = 'Backup heruntergeladen.';
+    });
+
+    const importFileInput = document.getElementById('importBackupFile');
+    document.getElementById('importBackupBtn').addEventListener('click', () => {
+      backupStatus.textContent = '';
+      importFileInput.click();
+    });
+    importFileInput.addEventListener('change', async event => {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed.entries)) throw new Error('invalid');
+        const cleanEntries = parsed.entries
+          .filter(e => e && typeof e.type === 'string' && Number.isFinite(Number(e.amount)) && Number.isFinite(Number(e.ts)))
+          .map(e => ({
+            id: String(e.id || (Date.now() + Math.random().toString(16).slice(2))),
+            type: ['caf', 'alc', 'nic'].includes(e.type) ? e.type : 'caf',
+            label: String(e.label || 'Eintrag'),
+            amount: Number(e.amount),
+            ts: Number(e.ts)
+          }))
+          .sort((a, b) => b.ts - a.ts);
+        state.entries = cleanEntries;
+        if (parsed.settings && typeof parsed.settings === 'object') {
+          state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+        }
+        saveState();
+        render();
+        backupStatus.style.color = 'var(--caf)';
+        backupStatus.textContent = `${cleanEntries.length} Einträge importiert.`;
+      } catch (_) {
+        backupStatus.style.color = '#fda4af';
+        backupStatus.textContent = 'Ungültige Backup-Datei.';
+      }
+    });
+
+    // PWA Install-Button (erscheint automatisch auf Android / Xiaomi Chrome)
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById('installAppBtn');
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      installBtn.classList.add('visible');
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBtn.classList.remove('visible');
+    });
+    window.addEventListener('appinstalled', () => {
+      installBtn.classList.remove('visible');
+      deferredInstallPrompt = null;
+    });
+
+    // Service Worker registrieren (für Offline-Modus auf iPhone 13 & Xiaomi über HTTPS)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('resize', () => drawChart(Date.now()));
+
+    render();
+    setInterval(render, 15000);
+  </script>
+</body>
+</html>
