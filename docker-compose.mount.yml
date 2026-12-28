@@ -1,23 +1,35 @@
 # Alternative für den Portainer Web-Editor (ohne Git / ohne Docker-Build):
-# 1. Den Ordner "public" und "nginx.conf" auf den Server legen (z. B. /opt/systracker/)
-# 2. Pfade unten anpassen und diesen Inhalt in Portainer -> Stacks -> Web editor einfügen.
+# 1. "server.js", "package.json" und den Ordner "public/" auf den Server legen (z. B. /opt/systracker/)
+# 2. Diesen Inhalt in Portainer -> Stacks -> Web editor einfügen & deployen.
 
 services:
   systracker:
-    image: nginx:1.27-alpine
+    image: node:24-alpine
     container_name: systracker
     restart: unless-stopped
+    working_dir: /app
+    command: ["node", "server.js"]
     ports:
-      - "8080:80"
+      - "8080:8080"
+    environment:
+      - NODE_ENV=production
+      - PORT=8080
+      - DB_PATH=/data/systracker.db
+      - TEAM_PIN=
     volumes:
-      - /opt/systracker/public:/usr/share/nginx/html:ro
-      - /opt/systracker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    mem_limit: 64m
-    cpus: 0.25
+      - /opt/systracker/server.js:/app/server.js:ro
+      - /opt/systracker/package.json:/app/package.json:ro
+      - /opt/systracker/public:/app/public:ro
+      - systracker_data:/data
+    mem_limit: 128m
+    cpus: 0.5
     security_opt:
       - no-new-privileges:true
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
       interval: 30s
       timeout: 3s
       retries: 3
+
+volumes:
+  systracker_data:
