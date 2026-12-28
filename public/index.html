@@ -27,6 +27,7 @@
       --alc-glow: rgba(255, 159, 28, 0.22);
       --nic: #c084fc;
       --nic-glow: rgba(192, 132, 252, 0.22);
+      --ok: #34d399;
       --danger: #f43f5e;
       --radius: 18px;
     }
@@ -48,7 +49,7 @@
       color: var(--text);
       min-height: 100vh;
       min-height: 100dvh;
-      padding: max(env(safe-area-inset-top, 14px), 14px) 16px calc(env(safe-area-inset-bottom, 16px) + 20px);
+      padding: max(env(safe-area-inset-top, 14px), 14px) 16px calc(env(safe-area-inset-bottom, 16px) + 24px);
     }
 
     .app {
@@ -111,7 +112,7 @@
     }
 
     .pill.active { color: var(--text); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
     .pill.caf.active { border-color: var(--caf); background: var(--caf-glow); }
     .pill.caf.active .dot { background: var(--caf); box-shadow: 0 0 8px var(--caf); }
     .pill.alc.active { border-color: var(--alc); background: var(--alc-glow); }
@@ -119,13 +120,32 @@
     .pill.nic.active { border-color: var(--nic); background: var(--nic-glow); }
     .pill.nic.active .dot { background: var(--nic); box-shadow: 0 0 8px var(--nic); }
 
+    .sync-pill {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sync-pill.online { border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0; background: rgba(52, 211, 153, 0.12); }
+    .sync-pill.online .dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .sync-pill.local .dot { background: var(--alc); }
+    .sync-pill.error { border-color: rgba(244, 63, 94, 0.45); color: #fda4af; background: rgba(244, 63, 94, 0.12); }
+    .sync-pill.error .dot { background: var(--danger); }
+
     .icon-btn {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 8px 13px;
       border-radius: 12px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -138,6 +158,39 @@
       color: var(--caf);
     }
     .install-btn.visible { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Navigation Tabs */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
+
+    .view { display: none; flex-direction: column; gap: 14px; }
+    .view.active { display: flex; }
 
     /* Optionale Eintragszeit-Leiste */
     .time-bar {
@@ -163,15 +216,56 @@
       color-scheme: dark;
     }
 
+    /* Segmented Filter Chips */
+    .seg-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: rgba(255, 255, 255, 0.13);
+      color: var(--text);
+    }
+
     /* 3-Spalten Dashboard */
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
     }
-
     @media (max-width: 820px) {
       .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 820px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .card {
@@ -220,6 +314,13 @@
       font-weight: 800;
       line-height: 1;
       letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-num {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.1;
       font-variant-numeric: tabular-nums;
     }
 
@@ -331,6 +432,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .section-title { font-size: 0.95rem; font-weight: 700; }
 
@@ -339,6 +441,7 @@
       gap: 10px;
       font-size: 0.76rem;
       color: var(--muted);
+      flex-wrap: wrap;
     }
     .legend span { display: inline-flex; align-items: center; gap: 4px; }
     .legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; }
@@ -353,9 +456,37 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 210px;
+      max-height: 260px;
       overflow-y: auto;
       padding-right: 4px;
+    }
+
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .day-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 4px 2px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .history-item {
@@ -394,9 +525,113 @@
       cursor: pointer;
     }
 
-    .empty { color: var(--muted); font-size: 0.85rem; text-align: center; padding: 24px 0; }
+    .empty { color: var(--muted); font-size: 0.85rem; text-align: center; padding: 20px 10px; line-height: 1.45; }
 
-    /* Einstellungs-Modal & Bestätigungs-Modal */
+    /* Leaderboard Rows */
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+    .rank-row.me {
+      border-color: rgba(0, 229, 255, 0.38);
+      background: rgba(0, 229, 255, 0.06);
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .rank-medal { font-size: 1.15rem; width: 24px; text-align: center; flex-shrink: 0; }
+    .rank-name { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank-sub { font-size: 0.73rem; color: var(--muted); }
+    .rank-val { font-weight: 800; font-size: 1rem; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+    .member-chips {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .member-card {
+      flex: 1 1 220px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .member-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .member-id {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid var(--caf);
+      flex-shrink: 0;
+    }
+
+    .mini-stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .info-banner {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 159, 28, 0.08);
+      border: 1px solid rgba(255, 159, 28, 0.28);
+      color: #fde68a;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -408,12 +643,15 @@
       justify-content: center;
       padding: 16px;
       z-index: 50;
+      overflow-y: auto;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal {
       width: 100%;
-      max-width: 440px;
+      max-width: 470px;
+      max-height: 92vh;
+      overflow-y: auto;
       background: var(--surface-solid);
       border: 1px solid var(--border);
       border-radius: 20px;
@@ -421,6 +659,12 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
     }
 
     .form-grid {
@@ -437,11 +681,12 @@
       color: var(--text);
       border-radius: 10px;
       padding: 9px 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      width: 100%;
     }
 
     .hint {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       line-height: 1.4;
       color: var(--muted);
       background: rgba(255, 255, 255, 0.04);
@@ -468,124 +713,238 @@
         <span class="pill nic" id="pill-nic"><span class="dot"></span>Nikotin: 0,0 mg</span>
       </div>
       <div class="topbar-actions">
+        <button class="sync-pill local" id="syncPill" title="Portainer-Sync Einstellungen öffnen">
+          <span class="dot"></span><span id="syncLabel">Lokal</span>
+        </button>
         <button class="icon-btn install-btn" id="installAppBtn">📲 App installieren</button>
         <button class="icon-btn" id="openSettings">⚙️ Einstellungen</button>
       </div>
     </header>
 
-    <!-- Optionale Eintragszeit-Leiste -->
-    <div class="time-bar">
-      <div>
-        <label for="entryTime">Eintragszeit (optional rückwirkend):</label>
+    <!-- Haupt-Navigation -->
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="live" role="tab">⚡ Live</button>
+      <button class="tab-btn" data-tab="board" role="tab">🏆 Board</button>
+      <button class="tab-btn" data-tab="archive" role="tab">📅 Archiv</button>
+    </nav>
+
+    <!-- ==================== TAB 1: LIVE ==================== -->
+    <main class="view active" id="view-live">
+      <div class="time-bar">
+        <div>
+          <label for="entryTime">Eintragszeit (optional rückwirkend):</label>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="datetime-local" id="entryTime">
+          <button class="icon-btn" id="setNowBtn" style="padding:6px 10px; font-size:0.8rem;">Jetzt</button>
+        </div>
       </div>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <input type="datetime-local" id="entryTime">
-        <button class="icon-btn" id="setNowBtn" style="padding:6px 10px; font-size:0.8rem;">Jetzt</button>
+
+      <section class="grid-3">
+        <!-- Koffein -->
+        <article class="card caf">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Koffein</div>
+              <div class="card-sub">HWZ: <span id="lbl-caf-hl">5</span> h · Limit: <span id="lbl-caf-limit">400</span> mg</div>
+            </div>
+          </div>
+          <div class="metric-row">
+            <div><span class="big-num" id="val-caf">0</span><span class="unit">mg</span></div>
+            <div class="secondary-metric" id="pct-caf">0%</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="bar-caf"></div></div>
+          <div class="countdown" id="cd-caf"><span>System leer (&lt;10 mg):</span><strong>Leer</strong></div>
+          <div class="presets">
+            <button class="preset-btn" onclick="addPreset('caf', 'Kaffee', 80)">☕ Kaffee<span>80 mg</span></button>
+            <button class="preset-btn" onclick="addPreset('caf', 'Espresso', 60)">⚡ Espresso<span>60 mg</span></button>
+            <button class="preset-btn" onclick="addPreset('caf', 'Energy 500 ml', 160)">🥫 Energy 500 ml<span>160 mg</span></button>
+            <button class="preset-btn" onclick="addPreset('caf', 'Pre-Workout', 200)">💪 Pre-Workout<span>200 mg</span></button>
+          </div>
+          <div class="custom-row">
+            <input type="number" id="custom-caf" placeholder="Eigene mg" min="1" step="1" inputmode="numeric">
+            <button class="add-btn" onclick="addCustomCaf()">+ Add</button>
+          </div>
+        </article>
+
+        <!-- Alkohol -->
+        <article class="card alc">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Alkohol</div>
+              <div class="card-sub">Abbau: <span id="lbl-alc-rate">0,12</span> ‰/h (Widmark)</div>
+            </div>
+          </div>
+          <div class="metric-row">
+            <div><span class="big-num" id="val-alc">0,00</span><span class="unit">‰</span></div>
+            <div class="secondary-metric" id="grams-alc">0,0 g</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="bar-alc"></div></div>
+          <div class="countdown" id="cd-alc"><span>Nüchtern (0,00 ‰):</span><strong>Nüchtern</strong></div>
+          <div class="presets">
+            <button class="preset-btn" onclick="addPreset('alc', 'Bier 0,5 l', 20)">🍺 Bier 0,5 l<span>20 g</span></button>
+            <button class="preset-btn" onclick="addPreset('alc', 'Bier 0,33 l', 13)">🍻 Bier 0,33 l<span>13 g</span></button>
+            <button class="preset-btn" onclick="addPreset('alc', 'Wein 0,2 l', 20)">🍷 Wein 0,2 l<span>20 g</span></button>
+            <button class="preset-btn" onclick="addPreset('alc', 'Shot 2 cl', 6.5)">🥃 Shot 2 cl<span>6,5 g</span></button>
+          </div>
+          <div class="custom-row">
+            <input type="number" id="custom-alc-ml" placeholder="ml" min="1" step="1" inputmode="numeric">
+            <input type="number" id="custom-alc-pct" placeholder="Vol.-%" min="0.1" max="100" step="0.1" inputmode="decimal">
+            <button class="add-btn" onclick="addCustomAlc()">+ Add</button>
+          </div>
+        </article>
+
+        <!-- Nikotin -->
+        <article class="card nic">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Nikotin</div>
+              <div class="card-sub">HWZ: <span id="lbl-nic-hl">2</span> h · aktiv im Körper</div>
+            </div>
+          </div>
+          <div class="metric-row">
+            <div><span class="big-num" id="val-nic">0,0</span><span class="unit">mg</span></div>
+            <div class="secondary-metric" id="pct-nic">0%</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="bar-nic"></div></div>
+          <div class="countdown" id="cd-nic"><span>System leer (&lt;0,3 mg):</span><strong>Leer</strong></div>
+          <div class="presets">
+            <button class="preset-btn" onclick="addPreset('nic', 'Zigarette', 1.5)">🚬 Zigarette<span>~1,5 mg</span></button>
+            <button class="preset-btn" onclick="addPreset('nic', 'Vape-Session', 1.5)">💨 Vape / Pod<span>~1,5 mg</span></button>
+            <button class="preset-btn" onclick="addPreset('nic', 'Pouch leicht', 4)">🫧 Pouch leicht<span>4 mg</span></button>
+            <button class="preset-btn" onclick="addPreset('nic', 'Pouch stark', 10)">⚡ Pouch stark<span>10 mg</span></button>
+          </div>
+          <div class="custom-row">
+            <input type="number" id="custom-nic" placeholder="Eigene mg" min="0.1" step="0.1" inputmode="decimal">
+            <button class="add-btn" onclick="addCustomNic()">+ Add</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <div class="section-head">
+            <div class="section-title">Abbau-Prognose (nächste 16 Stunden)</div>
+            <div class="legend">
+              <span><i style="background:var(--caf)"></i>Koffein</span>
+              <span><i style="background:var(--alc)"></i>Alkohol</span>
+              <span><i style="background:var(--nic)"></i>Nikotin</span>
+            </div>
+          </div>
+          <canvas id="decayChart"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div class="section-title">Letzte Einträge (<span id="entryCount">0</span>)</div>
+            <button class="reset-btn" id="resetAllBtn">Alles zurücksetzen</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 2: LEADERBOARD ==================== -->
+    <section class="view" id="view-board">
+      <div class="seg-bar">
+        <div class="seg-group" id="boardDaysGroup">
+          <button class="seg-btn active" data-days="1">Heute</button>
+          <button class="seg-btn" data-days="7">7 Tage</button>
+          <button class="seg-btn" data-days="30">30 Tage</button>
+        </div>
+        <button class="icon-btn" id="refreshBoardBtn" style="padding:7px 12px; font-size:0.82rem;">🔄 Aktualisieren</button>
       </div>
-    </div>
 
-    <!-- 3-Spalten-Dashboard -->
-    <section class="grid-3">
-      <!-- Koffein -->
-      <article class="card caf">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Koffein</div>
-            <div class="card-sub">HWZ: <span id="lbl-caf-hl">5</span> h · Limit: <span id="lbl-caf-limit">400</span> mg</div>
-          </div>
-        </div>
-        <div class="metric-row">
-          <div><span class="big-num" id="val-caf">0</span><span class="unit">mg</span></div>
-          <div class="secondary-metric" id="pct-caf">0%</div>
-        </div>
-        <div class="bar-track"><div class="bar-fill" id="bar-caf"></div></div>
-        <div class="countdown" id="cd-caf"><span>System leer (&lt;10 mg):</span><strong>Leer</strong></div>
-        <div class="presets">
-          <button class="preset-btn" onclick="addPreset('caf', 'Kaffee', 80)">☕ Kaffee<span>80 mg</span></button>
-          <button class="preset-btn" onclick="addPreset('caf', 'Espresso', 60)">⚡ Espresso<span>60 mg</span></button>
-          <button class="preset-btn" onclick="addPreset('caf', 'Energy 500 ml', 160)">🥫 Energy 500 ml<span>160 mg</span></button>
-          <button class="preset-btn" onclick="addPreset('caf', 'Pre-Workout', 200)">💪 Pre-Workout<span>200 mg</span></button>
-        </div>
-        <div class="custom-row">
-          <input type="number" id="custom-caf" placeholder="Eigene mg" min="1" step="1" inputmode="numeric">
-          <button class="add-btn" onclick="addCustomCaf()">+ Add</button>
-        </div>
-      </article>
+      <div id="boardOfflineBanner" class="info-banner" style="display:none;">
+        <span>Für das gemeinsame <strong>Kumpel-Leaderboard</strong> muss ein Portainer-Backend verbunden sein. Öffne die App direkt über euren Portainer-Server oder trag die Server-URL in den Einstellungen ein.</span>
+        <button class="icon-btn" type="button" onclick="openSettingsModal()" style="padding:6px 10px; font-size:0.8rem;">⚙️ Verbinden</button>
+      </div>
 
-      <!-- Alkohol -->
-      <article class="card alc">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Alkohol</div>
-            <div class="card-sub">Abbau: <span id="lbl-alc-rate">0,12</span> ‰/h (Widmark)</div>
-          </div>
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">Aktive Mitglieder &amp; Live-Status</div>
+          <span class="card-sub" id="boardUpdatedAt">—</span>
         </div>
-        <div class="metric-row">
-          <div><span class="big-num" id="val-alc">0,00</span><span class="unit">‰</span></div>
-          <div class="secondary-metric" id="grams-alc">0,0 g</div>
+        <div class="member-chips" id="boardMembers">
+          <div class="empty">Noch keine synchronisierten Mitglieder.</div>
         </div>
-        <div class="bar-track"><div class="bar-fill" id="bar-alc"></div></div>
-        <div class="countdown" id="cd-alc"><span>Nüchtern (0,00 ‰):</span><strong>Nüchtern</strong></div>
-        <div class="presets">
-          <button class="preset-btn" onclick="addPreset('alc', 'Bier 0,5 l', 20)">🍺 Bier 0,5 l<span>20 g</span></button>
-          <button class="preset-btn" onclick="addPreset('alc', 'Bier 0,33 l', 13)">🍻 Bier 0,33 l<span>13 g</span></button>
-          <button class="preset-btn" onclick="addPreset('alc', 'Wein 0,2 l', 20)">🍷 Wein 0,2 l<span>20 g</span></button>
-          <button class="preset-btn" onclick="addPreset('alc', 'Shot 2 cl', 6.5)">🥃 Shot 2 cl<span>6,5 g</span></button>
-        </div>
-        <div class="custom-row">
-          <input type="number" id="custom-alc-ml" placeholder="ml" min="1" step="1" inputmode="numeric">
-          <input type="number" id="custom-alc-pct" placeholder="Vol.-%" min="0.1" max="100" step="0.1" inputmode="decimal">
-          <button class="add-btn" onclick="addCustomAlc()">+ Add</button>
-        </div>
-      </article>
+      </div>
 
-      <!-- Nikotin -->
-      <article class="card nic">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Nikotin</div>
-            <div class="card-sub">HWZ: <span id="lbl-nic-hl">2</span> h · aktiv im Körper</div>
-          </div>
+      <div class="grid-3">
+        <div class="card caf">
+          <div class="card-title">⚡ Koffein-Ranking</div>
+          <div class="card-sub" id="boardCafSub">Gesamtmenge im Zeitraum</div>
+          <div class="rank-list" id="rank-caf"></div>
         </div>
-        <div class="metric-row">
-          <div><span class="big-num" id="val-nic">0,0</span><span class="unit">mg</span></div>
-          <div class="secondary-metric" id="pct-nic">0%</div>
+        <div class="card alc">
+          <div class="card-title">🍺 Alkohol-Ranking</div>
+          <div class="card-sub" id="boardAlcSub">Reiner Alkohol (g)</div>
+          <div class="rank-list" id="rank-alc"></div>
         </div>
-        <div class="bar-track"><div class="bar-fill" id="bar-nic"></div></div>
-        <div class="countdown" id="cd-nic"><span>System leer (&lt;0,3 mg):</span><strong>Leer</strong></div>
-        <div class="presets">
-          <button class="preset-btn" onclick="addPreset('nic', 'Zigarette', 1.5)">🚬 Zigarette<span>~1,5 mg</span></button>
-          <button class="preset-btn" onclick="addPreset('nic', 'Vape-Session', 1.5)">💨 Vape / Pod<span>~1,5 mg</span></button>
-          <button class="preset-btn" onclick="addPreset('nic', 'Pouch leicht', 4)">🫧 Pouch leicht<span>4 mg</span></button>
-          <button class="preset-btn" onclick="addPreset('nic', 'Pouch stark', 10)">⚡ Pouch stark<span>10 mg</span></button>
+        <div class="card nic">
+          <div class="card-title">💨 Nikotin-Ranking</div>
+          <div class="card-sub" id="boardNicSub">Gesamtmenge im Zeitraum</div>
+          <div class="rank-list" id="rank-nic"></div>
         </div>
-        <div class="custom-row">
-          <input type="number" id="custom-nic" placeholder="Eigene mg" min="0.1" step="0.1" inputmode="decimal">
-          <button class="add-btn" onclick="addCustomNic()">+ Add</button>
-        </div>
-      </article>
+      </div>
     </section>
 
-    <!-- Abbau-Prognose & Verlauf -->
-    <section class="grid-2">
+    <!-- ==================== TAB 3: LANGZEIT-ARCHIV ==================== -->
+    <section class="view" id="view-archive">
+      <div class="seg-bar">
+        <div class="seg-group" id="archiveDaysGroup">
+          <button class="seg-btn" data-days="14">14 Tage</button>
+          <button class="seg-btn active" data-days="30">30 Tage</button>
+          <button class="seg-btn" data-days="90">90 Tage</button>
+          <button class="seg-btn" data-days="365">1 Jahr</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="icon-btn" id="exportCsvBtn" style="padding:7px 12px; font-size:0.82rem;">📊 CSV-Export</button>
+          <button class="icon-btn" id="refreshArchiveBtn" style="padding:7px 12px; font-size:0.82rem;">🔄 Laden</button>
+        </div>
+      </div>
+
+      <section class="grid-4" id="archiveKpis">
+        <div class="card caf">
+          <div class="card-sub">Koffein gesamt</div>
+          <div class="kpi-num" id="arch-caf-total">0 mg</div>
+          <div class="card-sub" id="arch-caf-avg">Ø 0 mg/Tag</div>
+        </div>
+        <div class="card alc">
+          <div class="card-sub">Alkohol gesamt</div>
+          <div class="kpi-num" id="arch-alc-total">0 g</div>
+          <div class="card-sub" id="arch-alc-avg">Ø 0 g/Tag</div>
+        </div>
+        <div class="card nic">
+          <div class="card-sub">Nikotin gesamt</div>
+          <div class="kpi-num" id="arch-nic-total">0 mg</div>
+          <div class="card-sub" id="arch-nic-avg">Ø 0 mg/Tag</div>
+        </div>
+        <div class="card">
+          <div class="card-sub">Clean-Streaks &amp; Aktivität</div>
+          <div class="kpi-num" id="arch-active-days">0 Tage</div>
+          <div class="card-sub" id="arch-streaks">Alk-frei: 0 d · Nik-frei: 0 d</div>
+        </div>
+      </section>
+
       <div class="card">
         <div class="section-head">
-          <div class="section-title">Abbau-Prognose (nächste 16 Stunden)</div>
-          <div class="legend">
-            <span><i style="background:var(--caf)"></i>Koffein</span>
-            <span><i style="background:var(--alc)"></i>Alkohol</span>
-            <span><i style="background:var(--nic)"></i>Nikotin</span>
+          <div class="section-title">Tagesverlauf (<span id="archSourceLabel">Lokal</span>)</div>
+          <div class="seg-group" id="archiveMetricGroup">
+            <button class="seg-btn active" data-metric="caf">Koffein</button>
+            <button class="seg-btn" data-metric="alc">Alkohol</button>
+            <button class="seg-btn" data-metric="nic">Nikotin</button>
           </div>
         </div>
-        <canvas id="decayChart"></canvas>
+        <canvas id="archiveChart"></canvas>
+        <div class="card-sub" id="archPeakInfo">—</div>
       </div>
 
       <div class="card">
         <div class="section-head">
-          <div class="section-title">Heutige Einträge (<span id="entryCount">0</span>)</div>
-          <button class="reset-btn" id="resetAllBtn">Alles zurücksetzen</button>
+          <div class="section-title">Einträge nach Tag (<span id="archEntryCount">0</span>)</div>
         </div>
-        <div class="history-list" id="historyList"></div>
+        <div class="archive-list" id="archiveList"></div>
       </div>
     </section>
   </div>
@@ -594,9 +953,57 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <div class="section-head">
-        <div class="section-title" style="font-size:1.1rem;">Einstellungen</div>
+        <div class="section-title" style="font-size:1.1rem;">Einstellungen &amp; Sync</div>
         <button class="icon-btn" id="closeSettings">✕</button>
       </div>
+
+      <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--caf);">Profil &amp; Portainer-Sync</div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="setProfileName">Anzeigename (Board)</label>
+          <input type="text" id="setProfileName" maxlength="24" placeholder="z. B. Simon">
+        </div>
+        <div class="field">
+          <label for="setProfileEmoji">Emoji</label>
+          <select id="setProfileEmoji">
+            <option value="⚡">⚡ Blitz</option>
+            <option value="🔥">🔥 Feuer</option>
+            <option value="☕">☕ Kaffee</option>
+            <option value="🍺">🍺 Bier</option>
+            <option value="😎">😎 Cool</option>
+            <option value="🚀">🚀 Rakete</option>
+            <option value="💪">💪 Power</option>
+            <option value="🌙">🌙 Nacht</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="setProfileColor">Farbe</label>
+          <select id="setProfileColor">
+            <option value="#00e5ff">Cyan</option>
+            <option value="#c084fc">Violett</option>
+            <option value="#ff9f1c">Amber</option>
+            <option value="#34d399">Smaragd</option>
+            <option value="#f43f5e">Coral</option>
+            <option value="#60a5fa">Blau</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="setTeamPin">Team-PIN (optional)</label>
+          <input type="password" id="setTeamPin" placeholder="Leer = ohne PIN" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="setServerUrl">Portainer Server-URL (leer = automatisch)</label>
+        <input type="url" id="setServerUrl" placeholder="z. B. https://dein-server.ts.net">
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button class="icon-btn" id="syncNowBtn" type="button" style="font-size:0.82rem; padding:7px 12px;">🔄 Jetzt synchronisieren</button>
+        <span id="syncStatusText" style="font-size:0.76rem; color:var(--muted);"></span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted);">Körperwerte &amp; Abbau</div>
       <div class="form-grid">
         <div class="field">
           <label for="setWeight">Körpergewicht (kg)</label>
@@ -611,7 +1018,7 @@
         </div>
         <div class="field">
           <label for="setAlcRate">Alkohol-Abbau (‰/h)</label>
-          <input type="number" id="setAlcRate" min="0.08" max="0.2" step="0.01">
+          <input type="number" id="setAlcRate" min="0.08" max="0.25" step="0.01">
         </div>
         <div class="field">
           <label for="setCafLimit">Koffein-Limit (mg)</label>
@@ -619,13 +1026,14 @@
         </div>
         <div class="field">
           <label for="setCafHL">Koffein HWZ (Stunden)</label>
-          <input type="number" id="setCafHL" min="2" max="10" step="0.5">
+          <input type="number" id="setCafHL" min="1" max="10" step="0.5">
         </div>
         <div class="field">
           <label for="setNicHL">Nikotin HWZ (Stunden)</label>
           <input type="number" id="setNicHL" min="0.5" max="6" step="0.5">
         </div>
       </div>
+
       <div class="field" style="gap:6px;">
         <label>Datensicherung (lokal / Gerätewechsel)</label>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -635,19 +1043,20 @@
         </div>
         <div id="backupStatus" style="font-size:0.74rem; color:var(--muted); min-height:1em;"></div>
       </div>
+
       <div class="hint">
-        Hinweis: Alle Werte (Abbau-Kurven, Promille und Zeiten) sind grobe Näherungswerte zur persönlichen Orientierung und ersetzen keine medizinische Messung oder Einschätzung zur Fahrtüchtigkeit. Alle Daten bleiben lokal auf deinem Handy gespeichert.
+        Hinweis: Alle Werte (Abbau-Kurven, Promille und Zeiten) sind grobe Näherungswerte zur persönlichen Orientierung und ersetzen keine medizinische Messung oder Einschätzung zur Fahrtüchtigkeit.
       </div>
       <button class="icon-btn" id="saveSettings" style="background:rgba(0,229,255,0.16); border-color:var(--caf); color:var(--caf);">Speichern</button>
     </div>
   </div>
 
-  <!-- Eigenes Bestätigungs-Modal für "Alles zurücksetzen" -->
+  <!-- Bestätigungs-Modal für "Alles zurücksetzen" -->
   <div class="modal-backdrop" id="confirmResetModal">
     <div class="modal" style="max-width:360px;">
       <div class="section-title" style="font-size:1.05rem;">Alle Einträge löschen?</div>
       <p style="font-size:0.86rem; color:var(--muted); line-height:1.4;">
-        Möchtest du wirklich alle gespeicherten Einträge unwiderruflich zurücksetzen?
+        Möchtest du wirklich alle gespeicherten Einträge unwiderruflich zurücksetzen? Falls Portainer-Sync aktiv ist, werden sie auch dort gelöscht.
       </p>
       <div class="modal-actions">
         <button class="icon-btn" id="cancelResetBtn">Abbrechen</button>
@@ -666,8 +1075,31 @@
       cafHL: 5,
       nicHL: 2
     };
+    const DEFAULT_PROFILE = {
+      name: 'Ich',
+      emoji: '⚡',
+      color: '#00e5ff'
+    };
+    const DEFAULT_SYNC = {
+      serverUrl: '',
+      teamPin: ''
+    };
 
-    let state = loadState();
+    let activeTab = 'live';
+    let boardDays = 1;
+    let archiveDays = 30;
+    let archiveMetric = 'caf';
+    let serverOnline = false;
+    let lastArchiveData = null;
+    let lastBoardData = null;
+    let syncInFlight = false;
+
+    function genId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return `${Date.now()}-${Math.random().toString(16).slice(2)}-${Math.random().toString(16).slice(2)}`;
+    }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, ch => ({
@@ -679,25 +1111,65 @@
       }[ch]));
     }
 
-    // Lädt gespeicherte Einträge und Einstellungen aus localStorage
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const entries = Array.isArray(parsed.entries)
+            ? parsed.entries.map(e => ({
+                ...e,
+                updatedAt: Number.isFinite(Number(e.updatedAt)) ? Number(e.updatedAt) : Number(e.ts) || Date.now()
+              }))
+            : [];
           return {
-            entries: Array.isArray(parsed.entries) ? parsed.entries : [],
-            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) }
+            userId: typeof parsed.userId === 'string' && parsed.userId.length >= 4 ? parsed.userId : genId(),
+            profile: { ...DEFAULT_PROFILE, ...(parsed.profile || {}) },
+            sync: { ...DEFAULT_SYNC, ...(parsed.sync || {}) },
+            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            entries,
+            deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : []
           };
         }
       } catch (_) {}
-      return { entries: [], settings: { ...DEFAULT_SETTINGS } };
+      const fresh = {
+        userId: genId(),
+        profile: { ...DEFAULT_PROFILE },
+        sync: { ...DEFAULT_SYNC },
+        settings: { ...DEFAULT_SETTINGS },
+        entries: [],
+        deletedIds: []
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)); } catch (_) {}
+      return fresh;
     }
+
+    let state = loadState();
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (_) {}
+    }
+
+    function getApiBase() {
+      const custom = (state.sync.serverUrl || '').trim().replace(/\/+$/, '');
+      if (custom) return custom;
+      return '';
+    }
+
+    function apiHeaders() {
+      const h = { 'Content-Type': 'application/json' };
+      if (state.sync.teamPin) h['X-Team-Pin'] = state.sync.teamPin;
+      return h;
+    }
+
+    function setSyncBadge(mode, text) {
+      const pill = document.getElementById('syncPill');
+      const label = document.getElementById('syncLabel');
+      pill.classList.remove('online', 'local', 'error');
+      pill.classList.add(mode);
+      label.textContent = text;
     }
 
     function toLocalInputValue(date) {
@@ -716,6 +1188,22 @@
       return new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
     }
 
+    function formatDateDE(isoDate) {
+      const [y, m, d] = isoDate.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    function formatShortDateDE(isoDate) {
+      const [, m, d] = isoDate.split('-');
+      return `${d}.${m}.`;
+    }
+
+    function toLocalDateKey(ms) {
+      const dt = new Date(ms);
+      const pad = n => String(n).padStart(2, '0');
+      return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+    }
+
     function formatDuration(hours) {
       if (hours <= 0) return '0 min';
       const totalMin = Math.round(hours * 60);
@@ -724,19 +1212,21 @@
       return h > 0 ? `${h} h ${m} min` : `${m} min`;
     }
 
-    // Fügt einen neuen Eintrag mit gewählter Uhrzeit hinzu
     function addEntry(type, label, amount) {
       if (!Number.isFinite(amount) || amount <= 0) return;
+      const now = Date.now();
       state.entries.push({
-        id: Date.now() + Math.random().toString(16).slice(2),
+        id: genId(),
         type,
         label,
         amount: Number(amount),
-        ts: getSelectedTimestamp()
+        ts: getSelectedTimestamp(),
+        updatedAt: now
       });
       state.entries.sort((a, b) => b.ts - a.ts);
       saveState();
       render();
+      scheduleSync();
     }
 
     function addPreset(type, label, amount) {
@@ -776,11 +1266,24 @@
 
     function deleteEntry(id) {
       state.entries = state.entries.filter(e => e.id !== id);
+      if (!state.deletedIds.includes(id)) {
+        state.deletedIds.push(id);
+        if (state.deletedIds.length > 500) state.deletedIds = state.deletedIds.slice(-500);
+      }
       saveState();
       render();
+      if (activeTab === 'archive') loadArchive();
+      if (serverOnline) {
+        fetch(`${getApiBase()}/api/entries/${encodeURIComponent(state.userId)}/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: apiHeaders()
+        }).then(() => {
+          if (activeTab === 'board') loadLeaderboard();
+          if (activeTab === 'archive') loadArchive();
+        }).catch(() => {});
+      }
     }
 
-    // Exponentieller Abbau über Halbwertszeit (Koffein & Nikotin)
     function calcExpLevel(type, halfLifeHours, tMs) {
       return state.entries.reduce((sum, e) => {
         if (e.type !== type || e.ts > tMs) return sum;
@@ -789,7 +1292,6 @@
       }, 0);
     }
 
-    // Linearer Abbau nach Widmark-Formel (Alkohol)
     function calcAlcoholPromille(tMs) {
       const r = state.settings.gender === 'f' ? 0.6 : 0.7;
       const factor = state.settings.weight * r;
@@ -802,15 +1304,13 @@
       let lastTs = null;
       for (const e of alcEntries) {
         if (lastTs !== null) {
-          const hrs = (e.ts - lastTs) / 3600000;
-          bac = Math.max(0, bac - hrs * rate);
+          bac = Math.max(0, bac - ((e.ts - lastTs) / 3600000) * rate);
         }
         bac += e.amount / factor;
         lastTs = e.ts;
       }
       if (lastTs !== null) {
-        const hrs = (tMs - lastTs) / 3600000;
-        bac = Math.max(0, bac - hrs * rate);
+        bac = Math.max(0, bac - ((tMs - lastTs) / 3600000) * rate);
       }
       return bac;
     }
@@ -820,7 +1320,406 @@
       return halfLifeHours * Math.log2(currentVal / threshold);
     }
 
-    // Aktualisiert alle Anzeigen, Balken, Countdowns, Verlaufsliste und Graph
+    // ==================== PORTAINER SYNC ====================
+    let syncTimer = null;
+    function scheduleSync() {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => syncWithServer(false), 450);
+    }
+
+    async function syncWithServer(showMsg = false) {
+      if (syncInFlight) return;
+      const statusEl = document.getElementById('syncStatusText');
+      // Auf GitHub Pages ohne eingestellte Server-URL keinen unnötigen 404-Fehler werfen
+      const isStaticHost = /\.github\.io$|\.netlify\.app$|\.pages\.dev$/i.test(location.hostname);
+      if (isStaticHost && !getApiBase()) {
+        serverOnline = false;
+        setSyncBadge('local', 'Lokal');
+        if (showMsg) {
+          statusEl.style.color = 'var(--muted)';
+          statusEl.textContent = 'Kein Server eingetragen (GitHub Pages läuft lokal).';
+        }
+        updateBoardOfflineState();
+        return;
+      }
+
+      syncInFlight = true;
+      try {
+        const healthRes = await fetch(`${getApiBase()}/api/health`, { cache: 'no-store' });
+        if (!healthRes.ok) throw new Error('NO_BACKEND');
+        const health = await healthRes.json();
+        if (!health || !health.ok) throw new Error('NO_BACKEND');
+
+        const res = await fetch(`${getApiBase()}/api/sync`, {
+          method: 'POST',
+          headers: apiHeaders(),
+          body: JSON.stringify({
+            userId: state.userId,
+            profile: state.profile,
+            settings: state.settings,
+            entries: state.entries,
+            deletedIds: state.deletedIds
+          })
+        });
+
+        if (res.status === 401) {
+          serverOnline = false;
+          setSyncBadge('error', 'PIN nötig');
+          if (showMsg) {
+            statusEl.style.color = '#fda4af';
+            statusEl.textContent = 'Team-PIN fehlt oder ist falsch.';
+          }
+          updateBoardOfflineState();
+          return;
+        }
+
+        if (!res.ok) throw new Error('SYNC_FAILED');
+        const data = await res.json();
+
+        const serverDeleted = new Set(Array.isArray(data.deletedIds) ? data.deletedIds : []);
+        const mergedMap = new Map();
+        for (const e of (Array.isArray(data.entries) ? data.entries : [])) {
+          if (!serverDeleted.has(e.id)) mergedMap.set(e.id, e);
+        }
+        for (const e of state.entries) {
+          if (serverDeleted.has(e.id)) continue;
+          const prev = mergedMap.get(e.id);
+          if (!prev || (e.updatedAt || 0) > (prev.updated_at || prev.updatedAt || 0)) {
+            mergedMap.set(e.id, e);
+          }
+        }
+        state.entries = Array.from(mergedMap.values())
+          .map(e => ({
+            id: e.id,
+            type: e.type,
+            label: e.label,
+            amount: Number(e.amount),
+            ts: Number(e.ts),
+            updatedAt: Number(e.updatedAt || e.updated_at || e.ts)
+          }))
+          .sort((a, b) => b.ts - a.ts);
+        state.deletedIds = [];
+        saveState();
+
+        serverOnline = true;
+        setSyncBadge('online', 'Sync aktiv');
+        if (showMsg) {
+          statusEl.style.color = 'var(--ok)';
+          statusEl.textContent = `Verbunden · ${formatClock(Date.now())}`;
+        }
+        render();
+        if (activeTab === 'board') loadLeaderboard();
+        if (activeTab === 'archive') loadArchive();
+      } catch (_) {
+        serverOnline = false;
+        setSyncBadge('local', 'Lokal');
+        if (showMsg) {
+          statusEl.style.color = 'var(--alc)';
+          statusEl.textContent = 'Server nicht erreichbar (Lokal-Modus aktiv).';
+        }
+      } finally {
+        syncInFlight = false;
+        updateBoardOfflineState();
+      }
+    }
+
+    function updateBoardOfflineState() {
+      document.getElementById('boardOfflineBanner').style.display = serverOnline ? 'none' : 'flex';
+    }
+
+    // ==================== LEADERBOARD ====================
+    async function loadLeaderboard() {
+      updateBoardOfflineState();
+      if (!serverOnline) {
+        renderBoardEmpty('Noch nicht mit Portainer verbunden.');
+        return;
+      }
+      try {
+        const tzOffset = new Date().getTimezoneOffset();
+        const res = await fetch(`${getApiBase()}/api/leaderboard?days=${boardDays}&tzOffset=${tzOffset}`, {
+          headers: apiHeaders(),
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('BOARD_ERR');
+        const data = await res.json();
+        lastBoardData = data;
+        renderLeaderboard(data);
+      } catch (_) {
+        renderBoardEmpty('Konnte Leaderboard nicht laden.');
+      }
+    }
+
+    function renderBoardEmpty(msg) {
+      document.getElementById('boardMembers').innerHTML = `<div class="empty">${escapeHtml(msg)}</div>`;
+      ['caf', 'alc', 'nic'].forEach(k => {
+        document.getElementById(`rank-${k}`).innerHTML = `<div class="empty">—</div>`;
+      });
+    }
+
+    function renderLeaderboard(data) {
+      const members = Array.isArray(data.members) ? data.members : [];
+      document.getElementById('boardUpdatedAt').textContent = `Stand: ${formatClock(data.generatedAt || Date.now())}`;
+
+      if (members.length === 0) {
+        renderBoardEmpty('Noch niemand im Board. Legt einen Namen fest und tippt auf Synchronisieren!');
+        return;
+      }
+
+      document.getElementById('boardMembers').innerHTML = members.map(m => {
+        const isMe = m.id === state.userId;
+        const alcStreak = m.streaks.alcFreeDays === null ? '—' : `${m.streaks.alcFreeDays} d`;
+        const nicStreak = m.streaks.nicFreeDays === null ? '—' : `${m.streaks.nicFreeDays} d`;
+        return `
+          <div class="member-card" style="${isMe ? 'border-color:rgba(0,229,255,0.45);' : ''}">
+            <div class="member-head">
+              <div class="member-id">
+                <span class="avatar" style="border-color:${escapeHtml(m.color)}">${escapeHtml(m.emoji)}</span>
+                <span>${escapeHtml(m.name)}${isMe ? ' <span style="color:var(--caf);font-size:0.75rem;">(Du)</span>' : ''}</span>
+              </div>
+              <span class="card-sub">${m.count} Eintr.</span>
+            </div>
+            <div class="mini-stats">
+              <span class="mini-badge">⚡ ${m.live.caf} mg live</span>
+              <span class="mini-badge">🍺 ${m.live.alc.toFixed(2).replace('.', ',')} ‰</span>
+              <span class="mini-badge">💨 ${m.live.nic.toFixed(1).replace('.', ',')} mg</span>
+            </div>
+            <div class="card-sub">Alk-frei: <strong style="color:var(--text)">${alcStreak}</strong> · Nik-frei: <strong style="color:var(--text)">${nicStreak}</strong></div>
+          </div>
+        `;
+      }).join('');
+
+      const medals = ['🥇', '🥈', '🥉'];
+      const buildRank = (key, unit, formatFn) => {
+        const sorted = [...members].sort((a, b) => b.totals[key] - a.totals[key]);
+        document.getElementById(`rank-${key}`).innerHTML = sorted.map((m, idx) => `
+          <div class="rank-row ${m.id === state.userId ? 'me' : ''}">
+            <div class="rank-left">
+              <span class="rank-medal">${medals[idx] || `#${idx + 1}`}</span>
+              <div>
+                <div class="rank-name">${escapeHtml(m.emoji)} ${escapeHtml(m.name)}</div>
+                <div class="rank-sub">${m.count} Einträge</div>
+              </div>
+            </div>
+            <div class="rank-val">${formatFn(m.totals[key])} ${unit}</div>
+          </div>
+        `).join('');
+      };
+
+      buildRank('caf', 'mg', v => Math.round(v));
+      buildRank('alc', 'g', v => Number(v).toFixed(1).replace('.', ','));
+      buildRank('nic', 'mg', v => Number(v).toFixed(1).replace('.', ','));
+    }
+
+    // ==================== LANGZEIT-ARCHIV ====================
+    function buildLocalArchive(days) {
+      const now = Date.now();
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const startMs = today.getTime() - (days - 1) * 86400000;
+      const dayMap = new Map();
+      for (let i = days - 1; i >= 0; i--) {
+        const key = toLocalDateKey(today.getTime() - i * 86400000);
+        dayMap.set(key, { date: key, caf: 0, alc: 0, nic: 0, count: 0 });
+      }
+      const inRange = state.entries.filter(e => e.ts >= startMs).sort((a, b) => b.ts - a.ts);
+      let totalCaf = 0, totalAlc = 0, totalNic = 0;
+      for (const e of inRange) {
+        const b = dayMap.get(toLocalDateKey(e.ts));
+        if (!b) continue;
+        b.count += 1;
+        if (e.type === 'caf') { b.caf += e.amount; totalCaf += e.amount; }
+        else if (e.type === 'alc') { b.alc += e.amount; totalAlc += e.amount; }
+        else if (e.type === 'nic') { b.nic += e.amount; totalNic += e.amount; }
+      }
+      const daily = Array.from(dayMap.values()).map(d => ({
+        ...d,
+        caf: Math.round(d.caf),
+        alc: Number(d.alc.toFixed(1)),
+        nic: Number(d.nic.toFixed(1))
+      }));
+      let peakCaf = { date: null, value: 0 }, peakAlc = { date: null, value: 0 }, peakNic = { date: null, value: 0 };
+      let curAlc = 0, curNic = 0;
+      for (const d of daily) {
+        if (d.caf > peakCaf.value) peakCaf = { date: d.date, value: d.caf };
+        if (d.alc > peakAlc.value) peakAlc = { date: d.date, value: d.alc };
+        if (d.nic > peakNic.value) peakNic = { date: d.date, value: d.nic };
+        curAlc = d.alc === 0 ? curAlc + 1 : 0;
+        curNic = d.nic === 0 ? curNic + 1 : 0;
+      }
+      return {
+        source: 'Lokal',
+        days,
+        daily,
+        summary: {
+          totalCaf: Math.round(totalCaf),
+          totalAlc: Number(totalAlc.toFixed(1)),
+          totalNic: Number(totalNic.toFixed(1)),
+          totalEntries: inRange.length,
+          activeDays: daily.filter(d => d.count > 0).length,
+          avgCaf: Math.round(totalCaf / days),
+          avgAlc: Number((totalAlc / days).toFixed(1)),
+          avgNic: Number((totalNic / days).toFixed(1)),
+          peakCaf,
+          peakAlc,
+          peakNic,
+          alcFreeStreakDays: curAlc,
+          nicFreeStreakDays: curNic
+        },
+        entries: inRange.slice(0, 500)
+      };
+    }
+
+    async function loadArchive() {
+      if (serverOnline) {
+        try {
+          const tzOffset = new Date().getTimezoneOffset();
+          const res = await fetch(
+            `${getApiBase()}/api/archive?userId=${encodeURIComponent(state.userId)}&days=${archiveDays}&tzOffset=${tzOffset}`,
+            { headers: apiHeaders(), cache: 'no-store' }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            data.source = 'Portainer SQLite';
+            lastArchiveData = data;
+            renderArchive(data);
+            return;
+          }
+        } catch (_) {}
+      }
+      const localData = buildLocalArchive(archiveDays);
+      lastArchiveData = localData;
+      renderArchive(localData);
+    }
+
+    function renderArchive(data) {
+      const s = data.summary;
+      document.getElementById('archSourceLabel').textContent = data.source || 'Lokal';
+      document.getElementById('arch-caf-total').textContent = `${s.totalCaf} mg`;
+      document.getElementById('arch-caf-avg').textContent = `Ø ${s.avgCaf} mg/Tag`;
+      document.getElementById('arch-alc-total').textContent = `${String(s.totalAlc).replace('.', ',')} g`;
+      document.getElementById('arch-alc-avg').textContent = `Ø ${String(s.avgAlc).replace('.', ',')} g/Tag`;
+      document.getElementById('arch-nic-total').textContent = `${String(s.totalNic).replace('.', ',')} mg`;
+      document.getElementById('arch-nic-avg').textContent = `Ø ${String(s.avgNic).replace('.', ',')} mg/Tag`;
+      document.getElementById('arch-active-days').textContent = `${s.activeDays} / ${data.days} Tage`;
+      document.getElementById('arch-streaks').textContent = `Alk-frei: ${s.alcFreeStreakDays} d · Nik-frei: ${s.nicFreeStreakDays} d`;
+      document.getElementById('archEntryCount').textContent = s.totalEntries;
+
+      const peakMap = {
+        caf: { p: s.peakCaf, unit: 'mg', label: 'Koffein' },
+        alc: { p: s.peakAlc, unit: 'g', label: 'Alkohol' },
+        nic: { p: s.peakNic, unit: 'mg', label: 'Nikotin' }
+      };
+      const pk = peakMap[archiveMetric];
+      document.getElementById('archPeakInfo').textContent = pk.p && pk.p.value > 0
+        ? `Höchstwert (${pk.label}): ${String(pk.p.value).replace('.', ',')} ${pk.unit} am ${formatDateDE(pk.p.date)}`
+        : `Noch kein ${pk.label}-Eintrag in diesem Zeitraum.`;
+
+      drawArchiveChart(data.daily);
+
+      const listEl = document.getElementById('archiveList');
+      if (!data.entries || data.entries.length === 0) {
+        listEl.innerHTML = `<div class="empty">Noch keine Einträge im gewählten Zeitraum.</div>`;
+        return;
+      }
+
+      const groups = new Map();
+      for (const e of data.entries) {
+        const key = toLocalDateKey(e.ts);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(e);
+      }
+
+      const colors = { caf: 'var(--caf)', alc: 'var(--alc)', nic: 'var(--nic)' };
+      const units = { caf: 'mg', alc: 'g', nic: 'mg' };
+      listEl.innerHTML = Array.from(groups.entries()).map(([dateKey, items]) => {
+        const sumCaf = Math.round(items.filter(i => i.type === 'caf').reduce((a, b) => a + b.amount, 0));
+        const sumAlc = items.filter(i => i.type === 'alc').reduce((a, b) => a + b.amount, 0).toFixed(1).replace('.', ',');
+        const sumNic = items.filter(i => i.type === 'nic').reduce((a, b) => a + b.amount, 0).toFixed(1).replace('.', ',');
+        return `
+          <div class="day-group">
+            <div class="day-head">
+              <span>${formatDateDE(dateKey)}</span>
+              <span>⚡ ${sumCaf} mg · 🍺 ${sumAlc} g · 💨 ${sumNic} mg</span>
+            </div>
+            ${items.map(e => `
+              <div class="history-item">
+                <div class="h-left">
+                  <span class="dot" style="background:${colors[e.type]}"></span>
+                  <div>
+                    <div class="h-name">${escapeHtml(e.label)}</div>
+                    <div class="h-meta">${formatClock(e.ts)} · ${e.amount} ${units[e.type]}</div>
+                  </div>
+                </div>
+                <button class="del-btn" onclick="deleteEntry('${escapeHtml(e.id)}')" title="Löschen">✕</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function drawArchiveChart(daily) {
+      const canvas = document.getElementById('archiveChart');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const pad = { top: 14, right: 10, bottom: 26, left: 10 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+      }
+
+      if (!daily || daily.length === 0) return;
+      const colorMap = { caf: '#00e5ff', alc: '#ff9f1c', nic: '#c084fc' };
+      const vals = daily.map(d => d[archiveMetric] || 0);
+      const maxVal = Math.max(1, ...vals);
+      const step = plotW / daily.length;
+      const barW = Math.max(2, step * 0.68);
+
+      ctx.fillStyle = colorMap[archiveMetric];
+      daily.forEach((d, idx) => {
+        const v = vals[idx];
+        const barH = (v / maxVal) * plotH;
+        const x = pad.left + idx * step + (step - barW) / 2;
+        const y = pad.top + plotH - barH;
+        if (v > 0) {
+          ctx.beginPath();
+          const r = Math.min(4, barW / 2, barH);
+          ctx.roundRect ? ctx.roundRect(x, y, barW, barH, [r, r, 0, 0]) : ctx.rect(x, y, barW, barH);
+          ctx.fill();
+        }
+      });
+
+      // X-Achsen-Labels sparsam setzen
+      ctx.fillStyle = '#8b95a8';
+      ctx.font = '11px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      const labelCount = Math.min(5, daily.length);
+      for (let i = 0; i < labelCount; i++) {
+        const idx = labelCount === 1 ? 0 : Math.round((i / (labelCount - 1)) * (daily.length - 1));
+        const x = pad.left + idx * step + step / 2;
+        ctx.fillText(formatShortDateDE(daily[idx].date), x, h - 7);
+      }
+    }
+
+    // ==================== LIVE RENDER ====================
     function render() {
       const now = Date.now();
       const s = state.settings;
@@ -835,7 +1734,6 @@
       const alcGrams = alc * s.weight * (s.gender === 'f' ? 0.6 : 0.7);
       const nic = calcExpLevel('nic', s.nicHL, now);
 
-      // Koffein-Karte
       document.getElementById('val-caf').textContent = Math.round(caf);
       const cafPct = Math.min(100, Math.round((caf / s.cafLimit) * 100));
       document.getElementById('pct-caf').textContent = `${cafPct}%`;
@@ -845,7 +1743,6 @@
         ? `<span>System leer (&lt;10 mg):</span><strong>in ${formatDuration(cafHrs)} (${formatClock(now + cafHrs * 3600000)})</strong>`
         : `<span>System leer (&lt;10 mg):</span><strong>Leer ✓</strong>`;
 
-      // Alkohol-Karte
       document.getElementById('val-alc').textContent = alc.toFixed(2).replace('.', ',');
       document.getElementById('grams-alc').textContent = `${alcGrams.toFixed(1).replace('.', ',')} g`;
       const alcPct = Math.min(100, Math.round((alc / 1.5) * 100));
@@ -855,7 +1752,6 @@
         ? `<span>Nüchtern (0,00 ‰):</span><strong>in ${formatDuration(alcHrs)} (${formatClock(now + alcHrs * 3600000)})</strong>`
         : `<span>Nüchtern (0,00 ‰):</span><strong>Nüchtern ✓</strong>`;
 
-      // Nikotin-Karte
       document.getElementById('val-nic').textContent = nic.toFixed(1).replace('.', ',');
       const nicPct = Math.min(100, Math.round((nic / 15) * 100));
       document.getElementById('pct-nic').textContent = `${nicPct}%`;
@@ -865,7 +1761,6 @@
         ? `<span>System leer (&lt;0,3 mg):</span><strong>in ${formatDuration(nicHrs)} (${formatClock(now + nicHrs * 3600000)})</strong>`
         : `<span>System leer (&lt;0,3 mg):</span><strong>Leer ✓</strong>`;
 
-      // Topbar Pills
       const pCaf = document.getElementById('pill-caf');
       pCaf.classList.toggle('active', caf >= 10);
       pCaf.innerHTML = `<span class="dot"></span>Koffein: ${Math.round(caf)} mg`;
@@ -878,7 +1773,6 @@
       pNic.classList.toggle('active', nic >= 0.3);
       pNic.innerHTML = `<span class="dot"></span>Nikotin: ${nic.toFixed(1).replace('.', ',')} mg`;
 
-      // Verlaufsliste (heutige & letzte 24h)
       const list = document.getElementById('historyList');
       const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
       const visible = state.entries.filter(e => e.ts >= todayStart.getTime() - 24 * 3600000);
@@ -903,10 +1797,9 @@
         `).join('');
       }
 
-      drawChart(now);
+      if (activeTab === 'live') drawChart(now);
     }
 
-    // Zeichnet die 16-Stunden-Abbau-Prognose auf das Canvas
     function drawChart(now) {
       const canvas = document.getElementById('decayChart');
       const dpr = window.devicePixelRatio || 1;
@@ -972,18 +1865,93 @@
       ctx.textAlign = 'center';
       [0, 4, 8, 12, 16].forEach(hr => {
         const x = pad.left + (hr / horizonHours) * plotW;
-        const label = hr === 0 ? 'Jetzt' : `+${hr}h`;
-        ctx.fillText(label, x, h - 7);
+        ctx.fillText(hr === 0 ? 'Jetzt' : `+${hr}h`, x, h - 7);
       });
     }
 
-    // Event-Bindings
+    // ==================== UI & EVENTS ====================
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.querySelectorAll('.view').forEach(v => {
+        v.classList.toggle('active', v.id === `view-${tab}`);
+      });
+      if (tab === 'live') {
+        requestAnimationFrame(() => drawChart(Date.now()));
+      } else if (tab === 'board') {
+        loadLeaderboard();
+      } else if (tab === 'archive') {
+        loadArchive();
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('#boardDaysGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        boardDays = Number(btn.dataset.days);
+        document.querySelectorAll('#boardDaysGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        loadLeaderboard();
+      });
+    });
+
+    document.querySelectorAll('#archiveDaysGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        archiveDays = Number(btn.dataset.days);
+        document.querySelectorAll('#archiveDaysGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        loadArchive();
+      });
+    });
+
+    document.querySelectorAll('#archiveMetricGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        archiveMetric = btn.dataset.metric;
+        document.querySelectorAll('#archiveMetricGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        if (lastArchiveData) renderArchive(lastArchiveData);
+      });
+    });
+
+    document.getElementById('refreshBoardBtn').addEventListener('click', async () => {
+      await syncWithServer(false);
+      await loadLeaderboard();
+    });
+
+    document.getElementById('refreshArchiveBtn').addEventListener('click', async () => {
+      await syncWithServer(false);
+      await loadArchive();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const entries = (lastArchiveData && lastArchiveData.entries) ? lastArchiveData.entries : state.entries;
+      const header = 'Datum;Uhrzeit;Typ;Bezeichnung;Menge;Einheit';
+      const units = { caf: 'mg', alc: 'g', nic: 'mg' };
+      const rows = entries.map(e => {
+        const d = formatDateDE(toLocalDateKey(e.ts));
+        const t = formatClock(e.ts);
+        const label = String(e.label).replace(/;/g, ',');
+        return `${d};${t};${e.type};${label};${String(e.amount).replace('.', ',')};${units[e.type] || ''}`;
+      });
+      const blob = new Blob(['\uFEFF' + [header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `systracker-archiv-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
     document.getElementById('entryTime').value = toLocalInputValue(new Date());
     document.getElementById('setNowBtn').addEventListener('click', () => {
       document.getElementById('entryTime').value = toLocalInputValue(new Date());
     });
 
-    // Reset-Modal statt window.confirm()
+    // Reset-Modal
     const resetModal = document.getElementById('confirmResetModal');
     document.getElementById('resetAllBtn').addEventListener('click', () => {
       if (state.entries.length === 0) return;
@@ -991,29 +1959,58 @@
     });
     document.getElementById('cancelResetBtn').addEventListener('click', () => resetModal.classList.remove('open'));
     resetModal.addEventListener('click', e => { if (e.target === resetModal) resetModal.classList.remove('open'); });
-    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+    document.getElementById('confirmResetBtn').addEventListener('click', async () => {
       state.entries = [];
+      state.deletedIds = [];
       saveState();
       resetModal.classList.remove('open');
       render();
+      if (serverOnline) {
+        try {
+          await fetch(`${getApiBase()}/api/reset`, {
+            method: 'POST',
+            headers: apiHeaders(),
+            body: JSON.stringify({ userId: state.userId })
+          });
+        } catch (_) {}
+      }
+      if (activeTab === 'archive') loadArchive();
+      if (activeTab === 'board') loadLeaderboard();
     });
 
     // Einstellungs-Modal
     const modal = document.getElementById('settingsModal');
-    document.getElementById('openSettings').addEventListener('click', () => {
+    function openSettingsModal() {
+      document.getElementById('setProfileName').value = state.profile.name;
+      document.getElementById('setProfileEmoji').value = state.profile.emoji;
+      document.getElementById('setProfileColor').value = state.profile.color;
+      document.getElementById('setTeamPin').value = state.sync.teamPin || '';
+      document.getElementById('setServerUrl').value = state.sync.serverUrl || '';
       document.getElementById('setWeight').value = state.settings.weight;
       document.getElementById('setGender').value = state.settings.gender;
       document.getElementById('setAlcRate').value = state.settings.alcRate;
       document.getElementById('setCafLimit').value = state.settings.cafLimit;
       document.getElementById('setCafHL').value = state.settings.cafHL;
       document.getElementById('setNicHL').value = state.settings.nicHL;
+      document.getElementById('syncStatusText').textContent = '';
       modal.classList.add('open');
-    });
+    }
 
+    document.getElementById('openSettings').addEventListener('click', openSettingsModal);
+    document.getElementById('syncPill').addEventListener('click', openSettingsModal);
     document.getElementById('closeSettings').addEventListener('click', () => modal.classList.remove('open'));
     modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
 
-    document.getElementById('saveSettings').addEventListener('click', () => {
+    function applyModalFieldsToState() {
+      state.profile = {
+        name: (document.getElementById('setProfileName').value || 'Ich').trim().slice(0, 24),
+        emoji: document.getElementById('setProfileEmoji').value || '⚡',
+        color: document.getElementById('setProfileColor').value || '#00e5ff'
+      };
+      state.sync = {
+        serverUrl: (document.getElementById('setServerUrl').value || '').trim().replace(/\/+$/, ''),
+        teamPin: (document.getElementById('setTeamPin').value || '').trim()
+      };
       state.settings = {
         weight: Math.max(35, parseFloat(document.getElementById('setWeight').value) || DEFAULT_SETTINGS.weight),
         gender: document.getElementById('setGender').value === 'f' ? 'f' : 'm',
@@ -1023,26 +2020,37 @@
         nicHL: Math.max(0.5, parseFloat(document.getElementById('setNicHL').value) || DEFAULT_SETTINGS.nicHL)
       };
       saveState();
-      modal.classList.remove('open');
-      render();
+    }
+
+    document.getElementById('syncNowBtn').addEventListener('click', () => {
+      applyModalFieldsToState();
+      syncWithServer(true);
     });
 
-    // Backup Export/Import (JSON) — ideal für Gerätewechsel oder Wechsel auf HTTPS/PWA
+    document.getElementById('saveSettings').addEventListener('click', () => {
+      applyModalFieldsToState();
+      modal.classList.remove('open');
+      render();
+      syncWithServer(false);
+    });
+
+    // Backup Export/Import (JSON)
     const backupStatus = document.getElementById('backupStatus');
     document.getElementById('exportBackupBtn').addEventListener('click', () => {
       const payload = {
         app: 'SysTracker',
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
+        userId: state.userId,
+        profile: state.profile,
         entries: state.entries,
         settings: state.settings
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const day = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `systracker-backup-${day}.json`;
+      a.download = `systracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1063,22 +2071,28 @@
       try {
         const parsed = JSON.parse(await file.text());
         if (!Array.isArray(parsed.entries)) throw new Error('invalid');
+        const now = Date.now();
         const cleanEntries = parsed.entries
           .filter(e => e && typeof e.type === 'string' && Number.isFinite(Number(e.amount)) && Number.isFinite(Number(e.ts)))
           .map(e => ({
-            id: String(e.id || (Date.now() + Math.random().toString(16).slice(2))),
+            id: String(e.id || genId()),
             type: ['caf', 'alc', 'nic'].includes(e.type) ? e.type : 'caf',
             label: String(e.label || 'Eintrag'),
             amount: Number(e.amount),
-            ts: Number(e.ts)
+            ts: Number(e.ts),
+            updatedAt: Number.isFinite(Number(e.updatedAt)) ? Number(e.updatedAt) : now
           }))
           .sort((a, b) => b.ts - a.ts);
         state.entries = cleanEntries;
         if (parsed.settings && typeof parsed.settings === 'object') {
           state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
         }
+        if (parsed.profile && typeof parsed.profile === 'object') {
+          state.profile = { ...DEFAULT_PROFILE, ...parsed.profile };
+        }
         saveState();
         render();
+        scheduleSync();
         backupStatus.style.color = 'var(--caf)';
         backupStatus.textContent = `${cleanEntries.length} Einträge importiert.`;
       } catch (_) {
@@ -1087,7 +2101,7 @@
       }
     });
 
-    // PWA Install-Button (erscheint automatisch auf Android / Xiaomi Chrome)
+    // PWA Install-Button (Android / Xiaomi Chrome)
     let deferredInstallPrompt = null;
     const installBtn = document.getElementById('installAppBtn');
     window.addEventListener('beforeinstallprompt', event => {
@@ -1107,17 +2121,21 @@
       deferredInstallPrompt = null;
     });
 
-    // Service Worker registrieren (für Offline-Modus auf iPhone 13 & Xiaomi über HTTPS)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
-    window.addEventListener('resize', () => drawChart(Date.now()));
+    window.addEventListener('resize', () => {
+      if (activeTab === 'live') drawChart(Date.now());
+      else if (activeTab === 'archive' && lastArchiveData) drawArchiveChart(lastArchiveData.daily);
+    });
 
     render();
+    syncWithServer(false);
     setInterval(render, 15000);
+    setInterval(() => { if (serverOnline) syncWithServer(false); }, 30000);
   </script>
 </body>
 </html>
