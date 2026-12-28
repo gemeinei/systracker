@@ -6,9 +6,16 @@ services:
     container_name: systracker
     restart: unless-stopped
     ports:
-      - "${SYSTRACKER_PORT:-8080}:80"
-    mem_limit: 64m
-    cpus: 0.25
+      - "${SYSTRACKER_PORT:-8080}:8080"
+    environment:
+      - PORT=8080
+      - DB_PATH=/data/systracker.db
+      # Optional: Gemeinsamer Team-PIN für zusätzliche Sicherheit (leer = offen im Tailnet)
+      - TEAM_PIN=${TEAM_PIN:-}
+    volumes:
+      - systracker_data:/data
+    mem_limit: 128m
+    cpus: 0.5
     security_opt:
       - no-new-privileges:true
     logging:
@@ -16,3 +23,6 @@ services:
       options:
         max-size: "5m"
         max-file: "2"
+
+volumes:
+  systracker_data:
