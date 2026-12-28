@@ -1,0 +1,18 @@
+services:
+  systracker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: systracker
+    restart: unless-stopped
+    ports:
+      - "${SYSTRACKER_PORT:-8080}:80"
+    mem_limit: 64m
+    cpus: 0.25
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
